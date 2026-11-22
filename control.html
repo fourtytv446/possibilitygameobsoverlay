@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Possibility Game - Operator Control Panel</title>
+    <style>
+        @font-face {
+            font-family: 'MiSans';
+            src: local('MiSans Latin'), local('MiSans Thai'), local('MiSans'),
+                 url('fonts/MiSansThai-Regular.otf') format('opentype'),
+                 url('fonts/MiSansLatin-Regular.otf') format('opentype');
+            font-weight: 400;
+        }
+        @font-face {
+            font-family: 'MiSans';
+            src: local('MiSans Latin Bold'), local('MiSans Thai Bold'),
+                 url('fonts/MiSansThai-Bold.otf') format('opentype'),
+                 url('fonts/MiSansLatin-Bold.otf') format('opentype');
+            font-weight: 700;
+        }
+
+        :root {
+            --font-main: 'MiSans', 'Prompt', 'Segoe UI', Tahoma, sans-serif;
+            --bg-dark: #121519;
+            --card-bg: #1e232b;
+            --border-clr: #313945;
+            --purple-main: #78206E;
+            --green-btn: #00A832;
+            --green-hover: #00C800;
+            --red-btn: #C80000;
+            --red-hover: #E00000;
+            --blue-accent: #0070BA;
+            --blue-hover: #0088E0;
+            --gold-accent: #E5A800;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e5eaf0;
+            font-family: var(--font-main);
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        /* Top Header & Sync Bar */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #171b22;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-clr);
+            margin-bottom: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #ffffff;
+        }
+
+        .header-title .tag {
+            background: var(--purple-main);
+            color: #fff;
+            padding: 3px 8px;
+            font-size: 12px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sync-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #00ffaa;
+            background: rgba(0, 255, 170, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 255, 170, 0.25);
+        }
+
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ffaa;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #00ffaa;
+            animation: pulseDot 1.5s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        .btn-launch-overlay {
+            background: #252e3d;
+            color: #64b5f6;
+            border: 1px solid #3d4d66;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-launch-overlay:hover {
+            background: #313f54;
+            color: #90caf9;
+            border-color: #64b5f6;
+        }
+
+        /* Main Grid Layout: 2 Columns */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Control Card */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-clr);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            font-size: 15px;
+            font-weight: 700;
+            color: #00e5ff;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #2a333f;
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            color: #a4b1c2;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            background: #13171d;
+            border: 1px solid #374353;
+            color: #ffffff;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-family: var(--font-main);
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            border-color: #00b0ff;
+            box-shadow: 0 0 0 2px rgba(0, 176, 255, 0.2);
+        }
+
+        .input-btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            font-family: var(--font-main);
+            font-weight: 700;
+            font-size: 14px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            transform: none !important;
+            filter: grayscale(1);
+        }
+
+        .btn-purple { background: var(--purple-main); color: #fff; }
+        .btn-purple:hover:not(:disabled) { background: #922786; }
+
+        .btn-blue { background: var(--blue-accent); color: #fff; }
+        .btn-blue:hover:not(:disabled) { background: var(--blue-hover); }
+
+        .btn-green { background: var(--green-btn); color: #fff; font-size: 16px; }
+        .btn-green:hover:not(:disabled) { background: var(--green-hover); box-shadow: 0 0 12px rgba(0,200,0,0.4); }
+
+        .btn-red { background: var(--red-btn); color: #fff; font-size: 16px; }
+        .btn-red:hover:not(:disabled) { background: var(--red-hover); box-shadow: 0 0 12px rgba(200,0,0,0.4); }
+
+        .btn-gray { background: #323b47; color: #e5eaf0; }
+        .btn-gray:hover:not(:disabled) { background: #414d5c; }
+
+        /* Big Judgment Action Buttons */
+        .judgment-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .judgment-row .btn {
+            height: 58px;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .sub-actions-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .sub-actions-row .btn {
+            height: 44px;
+        }
+
+        /* Preset Level Buttons */
+        .level-preset-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        .pill-btn {
+            flex: 1;
+            padding: 8px 4px;
+            background: #171c24;
+            border: 1px solid #334050;
+            color: #b0c0d0;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .pill-btn:hover {
+            border-color: #00b0ff;
+            color: #fff;
+        }
+        .pill-btn.active {
+            background: #005bb5;
+            color: #ffffff;
+            border-color: #00a2ff;
+            box-shadow: 0 0 8px rgba(0, 162, 255, 0.4);
+        }
+        .pill-btn.jackpot-pill.active {
+            background: #5E5C00;
+            color: #ffff00;
+            border-color: #ffd700;
+            box-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Audio & Sound Station */
+        .audio-section {
+            background: #161a22;
+            border: 1px solid #2d3644;
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .bgm-player-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .bgm-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .bgm-buttons .btn {
+            flex: 1;
+            height: 40px;
+        }
+
+        .audio-slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #a4b1c2;
+        }
+        .audio-slider-row input[type="range"] {
+            flex: 1;
+            accent-color: #00e5ff;
+        }
+
+        /* Previous Guesses Chip Board */
+        .history-board {
+            background: #12151b;
+            border: 1px solid #27303c;
+            border-radius: 6px;
+            padding: 10px;
+            min-height: 80px;
+            max-height: 180px;
+            overflow-y: auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-content: flex-start;
+        }
+
+        .history-chip {
+            background: #202733;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 700;
+            border: 1px solid #3d4a5d;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .history-chip .index-num {
+            color: #8c9ba5;
+            font-size: 11px;
+            font-weight: normal;
+        }
+
+        /* Mini Live Status HUD (Right Column) */
+        .preview-box {
+            background: #0f1217;
+            border: 1px solid #2d3848;
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .preview-screen {
+            border: 2px solid #3e4c60;
+            background: #1d222a;
+            border-radius: 6px;
+            padding: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .preview-row .lbl { color: #8a99aa; }
+        .preview-row .val { font-weight: bold; color: #fff; }
+
+        .preview-target-box {
+            height: 70px;
+            background: var(--purple-main);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: bold;
+            border-radius: 6px;
+            margin-top: 10px;
+            transition: all 0.2s;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .preview-target-box.status-right { background: var(--green-btn); }
+        .preview-target-box.status-wrong { background: var(--red-btn); }
+
+        .preview-clue {
+            background: #0A5C87;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-top: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        /* Keyboard Shortcuts Footer */
+        .shortcut-help {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #8c9ba5;
+            background: #14171e;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #232b38;
+            line-height: 1.6;
+        }
+        kbd {
+            background: #252e3d;
+            border: 1px solid #3d4a5d;
+            border-radius: 3px;
+            padding: 1px 5px;
+            font-family: monospace;
+            color: #00ffcc;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Native Audio Elements (Control window is the ONLY audio source) -->
+    <audio id="audio-sfx-right" src="right.wav" preload="auto"></audio>
+    <audio id="audio-sfx-wrong" src="wrong.wav" preload="auto"></audio>
+    <audio id="audio-bgm-gameplay" src="To Pass Time - Godmode.mp3" loop preload="auto"></audio>
+    <audio id="audio-bgm-suspense" src="The_Weight_Of_The_Verdict.mp3" loop preload="auto"></audio>
+
+    <header>
+        <div class="header-title">
+            <h1>Possibility Game 2026</h1>
+            <span class="tag">Operator Panel</span>
+        </div>
+        <div class="header-actions">
+            <div class="sync-badge">
+                <div class="sync-dot"></div>
+                <span id="sync-status-text">ซิงค์กับ Overlay แล้ว</span>
+            </div>
+            <button onclick="openOverlayPopup()" class="btn-launch-overlay">
+                📺 เปิดหน้าต่าง Overlay
+            </button>
+        </div>
+    </header>
+
+    <div class="layout-grid">
+        <!-- Left / Center: Main Game Controllers -->
+        <div class="main-controls">
+
+            <!-- 1. Mode & Level Presets -->
+            <div class="card">
+                <div class="card-header">
+                    <span>1. เลือกเลเวล / โหมดเกม</span>
+                    <span id="display-mode-name" style="font-size:12px; color:#aaa;">Level 1</span>
+                </div>
+                <div class="level-preset-pills">
+                    <button class="pill-btn active" id="btn-lvl-1" onclick="selectLevel(1)">Lv.1 (0-99)</button>
+                    <button class="pill-btn" id="btn-lvl-2" onclick="selectLevel(2)">Lv.2 (0-999)</button>
+                    <button class="pill-btn" id="btn-lvl-3" onclick="selectLevel(3)">Lv.3 (0-9999)</button>
+                    <button class="pill-btn" id="btn-lvl-4" onclick="selectLevel(4)">Lv.4 (0-99999)</button>
+                    <button class="pill-btn" id="btn-lvl-5" onclick="selectLevel(5)">Lv.5 (0-999999)</button>
+                    <button class="pill-btn jackpot-pill" id="btn-lvl-jackpot" onclick="selectJackpot()">🌟 Super Jackpot</button>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;">
+                    <div>
+                        <label for="input-player-name" class="field-label">ชื่อผู้เล่น:</label>
+                        <input type="text" id="input-player-name" value="สตางค์ ณัฐพล" oninput="onPlayerChange()">
+                    </div>
+                    <div>
+                        <label for="input-target-range" class="field-label">ช่วงตัวเลข (Target Range):</label>
+                        <input type="text" id="input-target-range" value="0-99" onchange="onTargetRangeChange()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Clue & Number Guess Form -->
+            <div class="card">
+                <div class="card-header">
+                    <span>2. ข้อมูลข้อ & ตัวเลขที่ทาย</span>
+                </div>
+                
+                <!-- Clue Input (VBA: cluetext & CommandButton1) -->
+                <div class="form-group">
+                    <label for="input-clue" class="field-label">คำใบ้ (Clue):</label>
+                    <div class="input-btn-group">
+                        <input type="text" id="input-clue" placeholder="พิมพ์คำใบ้ (เช่น ถูกแล้ว 1 หลัก)" onkeydown="if(event.key==='Enter') actionInsertClue()">
+                        <button onclick="actionInsertClue()" class="btn btn-blue" style="width: 130px;">
+                            ใส่คำใบ้ ↵
+                        </button>
+                        <button onclick="actionClearClue()" class="btn btn-gray" title="ล้างคำใบ้">
+                            ล้าง
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Number Input (VBA: numtext & CommandButton2) -->
+                <div class="form-group">
+                    <label for="input-guess-num" class="field-label">ตัวเลขที่ผู้เล่นทาย (Player's Guess):</label>
+                    <div class="input-btn-group">
+                        <input type="text" id="input-guess-num" placeholder="พิมพ์ตัวเลขที่ผู้เล่นบอก..." style="font-size: 20px; font-weight: bold; letter-spacing: 1px;" onkeydown="if(event.key==='Enter') actionInsertNum()">
+                        <button onclick="actionInsertNum()" class="btn btn-purple" style="width: 130px; font-size: 15px;">
+                            ส่งเลข (Enter)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Judgment Actions (VBA: CommandButton3, 5, 6, 4) -->
+                <div class="field-label" style="margin-top: 15px;">ตัดสินคำตอบ:</div>
+                <div class="judgment-row">
+                    <!-- Right (CommandButton3) -->
+                    <button onclick="actionRight()" class="btn btn-green">
+                        ✓ Right (ถูก) [R]
+                    </button>
+                    <!-- Wrong (CommandButton5) -->
+                    <button onclick="actionWrong()" class="btn btn-red">
+                        ✕ Wrong (ผิด) [W]
+                    </button>
+                </div>
+
+                <div class="sub-actions-row">
+                    <!-- Retry (CommandButton6) -->
+                    <button onclick="actionRetry()" id="btn-ctrl-retry" class="btn btn-purple" disabled>
+                        ↺ Retry (ล้างเลข/ทายใหม่) [Space]
+                    </button>
+                    <!-- Reset (CommandButton4) -->
+                    <button onclick="actionReset()" class="btn btn-gray">
+                        ⟲ Reset (เริ่มข้อใหม่)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Chance Management (VBA: addchance, CommandButton7, 8) -->
+            <div class="card">
+                <div class="card-header">
+                    <span>3. จัดการโอกาสทาย (Chance Number)</span>
+                    <span id="badge-chance-left" style="color:#00e5ff; font-weight: bold;">เหลือ 5 ครั้ง</span>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <div style="width: 100px;">
+                        <input type="number" id="input-add-chance" value="4" style="text-align: center; font-size: 18px; font-weight: bold;">
+                    </div>
+                    <!-- CommandButton7 (+) -->
+                    <button onclick="actionAddChance()" class="btn btn-blue" style="flex: 1;">
+                        + เพิ่มโอกาส
+                    </button>
+                    <!-- CommandButton8 (=) -->
+                    <button onclick="actionSetChance()" class="btn btn-blue" style="flex: 1;">
+                        = ตั้งค่าตรง
+                    </button>
+                    <button onclick="quickChance(-1)" class="btn btn-gray" style="padding: 10px 14px;" title="ลด 1">-1</button>
+                    <button onclick="quickChance(1)" class="btn btn-gray" style="padding: 10px 14px;" title="เพิ่ม 1">+1</button>
+                    <button onclick="quickResetChance(5)" class="btn btn-gray" style="padding: 10px 14px;" title="รีเซ็ตเป็น 5">5</button>
+                </div>
+            </div>
+
+            <!-- 5. Guessed Numbers History List (26 Slots tracking) -->
+            <div class="card">
+                <div class="card-header">
+                    <span>4. ประวัติตัวเลขที่ทายไปแล้ว (<span id="history-count">0</span> / 26 ช่อง)</span>
+                    <div style="display:flex; gap:6px;">
+                        <button onclick="undoLastGuess()" class="btn btn-gray" style="padding: 3px 8px; font-size: 11px;">↩ ย้อนกลับ 1 ช่อง</button>
+                        <button onclick="clearAllHistory()" class="btn btn-gray" style="padding: 3px 8px; font-size: 11px;">ล้างทั้งหมด</button>
+                    </div>
+                </div>
+                <div class="history-board" id="history-chips-container">
+                    <span style="color:#5f6e82; font-size: 13px; align-self: center;">ยังไม่มีตัวเลขที่ทายผิด</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Audio Station & Live Mini Preview -->
+        <div class="sidebar-station">
+
+            <!-- Audio & Music Station (Plays right in this window!) -->
+            <div class="card audio-section">
+                <div class="card-header">
+                    <span>🎵 สถานีเสียง (Audio Station)</span>
+                    <span style="font-size: 10px; color: #00ffaa;">เสียงออกจากจอนี้</span>
+                </div>
+
+                <!-- Setting: Auto stop gameplay when suspense plays -->
+                <div style="background: rgba(0, 229, 255, 0.08); border: 1px solid rgba(0, 229, 255, 0.25); border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; font-size: 12px;">
+                    <label for="chk-auto-stop-gameplay" style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#00e5ff; font-weight: bold; margin-bottom:0;">
+                        <input type="checkbox" id="chk-auto-stop-gameplay" checked>
+                        <span>เมื่อเปิดเพลงลุ้น ให้หยุดเพลงเล่นเกมทันที</span>
+                    </label>
+                </div>
+                
+                <!-- 1. Track: Gameplay BGM (To Pass Time - Godmode.mp3) -->
+                <div class="bgm-player-box" style="margin-bottom: 14px;">
+                    <div class="field-label" style="color:#00ffaa; display:flex; justify-content:space-between;">
+                        <span>🎶 เพลงเล่นเกม: To Pass Time</span>
+                        <span id="bgm-gameplay-time" style="color:#888;">0:00</span>
+                    </div>
+                    <div class="bgm-buttons">
+                        <button onclick="toggleGameplayBGM()" id="btn-bgm-gameplay-play" class="btn btn-green">
+                            ▶ เล่นเพลงเล่นเกม [N]
+                        </button>
+                        <button onclick="stopGameplayBGM()" class="btn btn-gray">
+                            ⏹ หยุด
+                        </button>
+                    </div>
+                    <div class="audio-slider-row">
+                        <label for="slider-bgm-gameplay-volume" style="font-size: 13px; color: #a4b1c2; min-width: 90px;">ความดัง:</label>
+                        <input type="range" id="slider-bgm-gameplay-volume" min="0" max="1" step="0.05" value="0.5" oninput="setGameplayBGMVolume(this.value)">
+                    </div>
+                </div>
+
+                <hr style="border:none; border-top: 1px solid #28313e; margin: 12px 0;">
+
+                <!-- 2. Track: Suspense BGM (The_Weight_Of_The_Verdict.mp3) -->
+                <div class="bgm-player-box">
+                    <div class="field-label" style="color:#ffd700; display:flex; justify-content:space-between;">
+                        <span>🔥 เพลงลุ้นคำตอบ: The Weight Of The Verdict</span>
+                        <span id="bgm-suspense-time" style="color:#888;">0:00</span>
+                    </div>
+                    <div class="bgm-buttons">
+                        <button onclick="toggleSuspenseBGM()" id="btn-bgm-suspense-play" class="btn btn-purple">
+                            ▶ เล่นเพลงลุ้น [M]
+                        </button>
+                        <button onclick="stopSuspenseBGM()" class="btn btn-gray">
+                            ⏹ หยุด
+                        </button>
+                    </div>
+                    <div class="audio-slider-row">
+                        <label for="slider-bgm-suspense-volume" style="font-size: 13px; color: #a4b1c2; min-width: 90px;">ความดัง:</label>
+                        <input type="range" id="slider-bgm-suspense-volume" min="0" max="1" step="0.05" value="0.7" oninput="setSuspenseBGMVolume(this.value)">
+                    </div>
+                </div>
+
+                <hr style="border:none; border-top: 1px solid #28313e; margin: 12px 0;">
+
+                <!-- Sound Effects (SFX) -->
+                <div>
+                    <div class="field-label" style="color:#00ffaa; margin-bottom: 8px;">เอฟเฟกต์เสียง (SFX):</div>
+                    <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                        <button onclick="playSFX('right')" class="btn btn-green" style="flex:1; height:36px; font-size:13px;">
+                            🔊 เสียง Right
+                        </button>
+                        <button onclick="playSFX('wrong')" class="btn btn-red" style="flex:1; height:36px; font-size:13px;">
+                            🔊 เสียง Wrong
+                        </button>
+                    </div>
+                    <div class="audio-slider-row">
+                        <label for="slider-sfx-volume" style="font-size: 13px; color: #a4b1c2; min-width: 90px;">ระดับเสียง SFX:</label>
+                        <input type="range" id="slider-sfx-volume" min="0" max="1" step="0.05" value="0.8" oninput="setSFXVolume(this.value)">
+                    </div>
+                    <div style="margin-top: 8px; font-size: 12px; color: #aaa;">
+                        <label for="chk-auto-sfx" style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                            <input type="checkbox" id="chk-auto-sfx" checked> เล่นเสียงอัตโนมัติเมื่อกด Right/Wrong
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mini Live Status HUD -->
+            <div class="card preview-box">
+                <div class="card-header">
+                    <span>📡 หน้าจอพรีวิว (Live HUD)</span>
+                </div>
+                <div class="preview-screen">
+                    <div class="preview-row">
+                        <span class="lbl">โหมด:</span>
+                        <span class="val" id="hud-mode">Level 1</span>
+                    </div>
+                    <div class="preview-row">
+                        <span class="lbl">ผู้เล่น:</span>
+                        <span class="val" id="hud-player">สตางค์ ณัฐพล</span>
+                    </div>
+                    <div class="preview-row">
+                        <span class="lbl">โอกาส:</span>
+                        <span class="val" id="hud-chance">5</span>
+                    </div>
+                    
+                    <div class="preview-clue" id="hud-clue">คำใบ้</div>
+
+                    <div class="preview-target-box" id="hud-target-box">
+                        0-99
+                    </div>
+                </div>
+            </div>
+
+            <!-- Countdown Timer Card -->
+            <div class="card">
+                <div class="card-header">
+                    <span>⏱ นาฬิกาจับเวลา (Countdown Timer)</span>
+                    <span id="badge-timer-status" style="font-size:12px; color:#aaa;">ปิดอยู่</span>
+                </div>
+                
+                <!-- Toggle show on overlay & Live Digits -->
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #13171d; padding: 10px 12px; border-radius: 6px; border: 1px solid #2a333f;">
+                    <label for="chk-timer-visible" style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#00e5ff; font-weight: bold; margin-bottom:0;">
+                        <input type="checkbox" id="chk-timer-visible" onchange="toggleTimerVisible(this.checked)">
+                        <span>👁 แสดงนาฬิกาบน Overlay</span>
+                    </label>
+                    <span id="control-timer-digits" style="font-size: 26px; font-weight: 800; color: #ffd700; font-family: var(--font-main); letter-spacing: 1px;">01:00</span>
+                </div>
+
+                <!-- Presets: 30s, 1m, 2m -->
+                <div class="field-label">เลือกระยะเวลา:</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+                    <button onclick="setTimerDuration(30)" class="pill-btn timer-preset-btn" id="btn-timer-30">30 วินาที</button>
+                    <button onclick="setTimerDuration(60)" class="pill-btn timer-preset-btn active" id="btn-timer-60">1 นาที</button>
+                    <button onclick="setTimerDuration(120)" class="pill-btn timer-preset-btn" id="btn-timer-120">2 นาที</button>
+                </div>
+
+                <!-- Actions: Start, Pause, Reset -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+                    <button onclick="startTimer()" id="btn-timer-start" class="btn btn-green" style="padding: 10px 4px;">
+                        ▶ จับเวลา
+                    </button>
+                    <button onclick="pauseTimer()" id="btn-timer-pause" class="btn btn-purple" style="padding: 10px 4px;" disabled>
+                        ⏸ หยุดเวลา
+                    </button>
+                    <button onclick="resetTimer()" class="btn btn-gray" style="padding: 10px 4px;">
+                        ⟲ รีเซ็ตเวลา
+                    </button>
+                </div>
+
+                <div style="margin-top: 10px; font-size: 12px; color: #aaa;">
+                    <label for="chk-timer-alarm" style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                        <input type="checkbox" id="chk-timer-alarm" checked> ส่งเสียงเตือนเมื่อหมดเวลา (Time Up Alarm)
+                    </label>
+                </div>
+            </div>
+
+            <!-- Keyboard Shortcuts Reference -->
+            <div class="shortcut-help">
+                <strong style="color:#fff;">⚡ คีย์ลัดด่วน (Shortcuts):</strong><br>
+                • <kbd>Enter</kbd> : ส่งตัวเลขในช่องทาย<br>
+                • <kbd>R</kbd> : ตัดสิน Right (ถูก) + เล่นเสียง<br>
+                • <kbd>W</kbd> : ตัดสิน Wrong (ผิด) + เล่นเสียง + บันทึกช่อง<br>
+                • <kbd>Space</kbd> : กด Retry (ล้างช่องทาย)<br>
+                • <kbd>N</kbd> : เล่น / หยุดเพลงเล่นเกม (To Pass Time)<br>
+                • <kbd>M</kbd> : เล่น / หยุดเพลงลุ้นคำตอบ (The Weight Of The Verdict)<br>
+                • <kbd>T</kbd> : เริ่ม / หยุดจับเวลา (Start/Pause Timer)
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Game State Definition
+        let gameState = {
+            mode: "standard", // "standard" or "jackpot"
+            level: 1,
+            playerName: "สตางค์ ณัฐพล",
+            chance: 5,
+            targetText: "0-99",
+            statusColor: "purple", // "purple", "green", "red"
+            clueText: "",
+            historyList: [],
+            jackpotPrize: "Gp500,000",
+            timer: {
+                visible: false,
+                duration: 60,
+                remaining: 60,
+                running: false
+            }
+        };
+
+        // Window reference if overlay is opened as popup
+        let overlayPopup = null;
+
+        function openOverlayPopup() {
+            if (!overlayPopup || overlayPopup.closed) {
+                overlayPopup = window.open('overlay.html', 'PossibilityOverlayWindow', 'width=1920,height=1080');
+            } else {
+                overlayPopup.focus();
+            }
+            setTimeout(syncToOverlay, 300);
+        }
+
+        // Realtime Sync Channel
+        let channel = null;
+        try {
+            channel = new BroadcastChannel('possibility_game_sync');
+            channel.onmessage = (event) => {
+                if (event.data && event.data.type === 'REQUEST_STATE') {
+                    syncToOverlay();
+                }
+            };
+        } catch(e) {
+            console.warn("BroadcastChannel not supported", e);
+        }
+
+        // Multi-Channel Synchronization
+        function syncToOverlay() {
+            // 1. LocalStorage
+            try {
+                localStorage.setItem('possibility_game_state', JSON.stringify(gameState));
+            } catch(e) {}
+
+            // 2. BroadcastChannel
+            if (channel) {
+                try {
+                    channel.postMessage({ type: 'SYNC_STATE', state: gameState });
+                } catch(e) {}
+            }
+
+            // 3. Direct window.postMessage (if popup is open)
+            if (overlayPopup && !overlayPopup.closed) {
+                try {
+                    overlayPopup.postMessage({ type: 'SYNC_STATE', state: gameState }, '*');
+                } catch(e) {}
+            }
+
+            // 4. HTTP Server API (if running via server.py / start_server.bat)
+            if (location.protocol.startsWith('http')) {
+                fetch('/api/state', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(gameState)
+                }).catch(() => {});
+            }
+
+            updateControlUI();
+        }
+
+        // ==========================================
+        // LEVEL & MODE MANAGEMENT
+        // ==========================================
+        const levelPresets = {
+            1: { range: "0-99", defaultChance: 5 },
+            2: { range: "0-999", defaultChance: 5 },
+            3: { range: "0-9999", defaultChance: 6 },
+            4: { range: "0-99999", defaultChance: 6 },
+            5: { range: "0-999999", defaultChance: 8 }
+        };
+
+        function selectLevel(lvl) {
+            gameState.mode = "standard";
+            gameState.level = lvl;
+            const preset = levelPresets[lvl];
+            gameState.targetText = preset.range;
+            gameState.targetBg = "purple";
+            gameState.statusColor = "purple";
+            
+            document.querySelectorAll('.level-preset-pills button').forEach(b => b.classList.remove('active'));
+            document.getElementById(`btn-lvl-${lvl}`).classList.add('active');
+            
+            document.getElementById('input-target-range').value = preset.range;
+            document.getElementById('display-mode-name').innerText = `Level ${lvl}`;
+            syncToOverlay();
+        }
+
+        function selectJackpot() {
+            gameState.mode = "jackpot";
+            gameState.targetText = "0-9";
+            gameState.chance = 1;
+            gameState.statusColor = "purple";
+            gameState.jackpotPrize = "Gp500,000";
+
+            document.querySelectorAll('.level-preset-pills button').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-lvl-jackpot').classList.add('active');
+
+            document.getElementById('input-target-range').value = "0-9";
+            document.getElementById('display-mode-name').innerText = "Super Jackpot";
+            syncToOverlay();
+        }
+
+        function onPlayerChange() {
+            gameState.playerName = document.getElementById('input-player-name').value;
+            syncToOverlay();
+        }
+
+        function onTargetRangeChange() {
+            gameState.targetText = document.getElementById('input-target-range').value;
+            syncToOverlay();
+        }
+
+        // ==========================================
+        // CLUE ACTIONS (CommandButton1)
+        // ==========================================
+        function actionInsertClue() {
+            const clue = document.getElementById('input-clue').value;
+            gameState.clueText = clue;
+            syncToOverlay();
+        }
+
+        function actionClearClue() {
+            gameState.clueText = "";
+            document.getElementById('input-clue').value = "";
+            syncToOverlay();
+        }
+
+        // ==========================================
+        // NUMBER & JUDGMENT ACTIONS (CommandButton2, 3, 5, 6, 4)
+        // ==========================================
+        function actionInsertNum() {
+            const num = document.getElementById('input-guess-num').value.trim();
+            if (!num) return;
+            gameState.targetText = num;
+            gameState.statusColor = "purple";
+            syncToOverlay();
+        }
+
+        // CommandButton3: Right
+        function actionRight() {
+            gameState.statusColor = "green";
+            if (document.getElementById('chk-auto-sfx').checked) {
+                playSFX('right');
+            }
+            syncToOverlay();
+        }
+
+        // CommandButton5: Wrong
+        function actionWrong() {
+            const currentGuess = document.getElementById('input-guess-num').value.trim() || gameState.targetText;
+            gameState.statusColor = "red";
+            gameState.targetText = "X";
+
+            if (gameState.chance > 0) {
+                gameState.chance -= 1;
+            }
+
+            if (currentGuess && currentGuess !== "X") {
+                gameState.historyList.push(currentGuess);
+            }
+
+            document.getElementById('btn-ctrl-retry').disabled = false;
+
+            if (document.getElementById('chk-auto-sfx').checked) {
+                playSFX('wrong');
+            }
+
+            syncToOverlay();
+        }
+
+        // CommandButton6: Retry
+        function actionRetry() {
+            gameState.statusColor = "purple";
+            gameState.targetText = "";
+            document.getElementById('input-guess-num').value = "";
+            document.getElementById('btn-ctrl-retry').disabled = true;
+            document.getElementById('input-guess-num').focus();
+            syncToOverlay();
+        }
+
+        // CommandButton4: Reset
+        function actionReset() {
+            gameState.statusColor = "purple";
+            if (gameState.mode === 'jackpot') {
+                gameState.targetText = "0-9";
+                gameState.chance = 1;
+            } else {
+                const preset = levelPresets[gameState.level] || levelPresets[1];
+                gameState.targetText = preset.range;
+                gameState.chance = 5;
+            }
+            gameState.historyList = [];
+            gameState.clueText = "";
+            document.getElementById('input-clue').value = "";
+            document.getElementById('input-guess-num').value = "";
+            document.getElementById('btn-ctrl-retry').disabled = true;
+            syncToOverlay();
+        }
+
+        // ==========================================
+        // CHANCE ACTIONS (CommandButton7, 8)
+        // ==========================================
+        function actionAddChance() {
+            const val = parseInt(document.getElementById('input-add-chance').value) || 0;
+            gameState.chance = (parseInt(gameState.chance) || 0) + val;
+            syncToOverlay();
+        }
+
+        function actionSetChance() {
+            const val = parseInt(document.getElementById('input-add-chance').value) || 0;
+            gameState.chance = val;
+            syncToOverlay();
+        }
+
+        function quickChance(delta) {
+            gameState.chance = Math.max(0, (parseInt(gameState.chance) || 0) + delta);
+            syncToOverlay();
+        }
+
+        function quickResetChance(val) {
+            gameState.chance = val;
+            syncToOverlay();
+        }
+
+        function undoLastGuess() {
+            if (gameState.historyList.length > 0) {
+                gameState.historyList.pop();
+                syncToOverlay();
+            }
+        }
+
+        function clearAllHistory() {
+            gameState.historyList = [];
+            syncToOverlay();
+        }
+
+        // ==========================================
+        // AUDIO & MUSIC STATION
+        // ==========================================
+        const bgmGameplay = document.getElementById('audio-bgm-gameplay');
+        const bgmSuspense = document.getElementById('audio-bgm-suspense');
+        const sfxRight = document.getElementById('audio-sfx-right');
+        const sfxWrong = document.getElementById('audio-sfx-wrong');
+
+        function toggleGameplayBGM() {
+            if (bgmGameplay.paused) {
+                bgmGameplay.play().then(() => {
+                    document.getElementById('btn-bgm-gameplay-play').innerText = "⏸ พักเพลงเล่นเกม [N]";
+                    document.getElementById('btn-bgm-gameplay-play').classList.remove('btn-green');
+                    document.getElementById('btn-bgm-gameplay-play').classList.add('btn-purple');
+                }).catch(e => console.error("Gameplay BGM error", e));
+            } else {
+                bgmGameplay.pause();
+                document.getElementById('btn-bgm-gameplay-play').innerText = "▶ เล่นเพลงเล่นเกม [N]";
+                document.getElementById('btn-bgm-gameplay-play').classList.remove('btn-purple');
+                document.getElementById('btn-bgm-gameplay-play').classList.add('btn-green');
+            }
+        }
+
+        function stopGameplayBGM() {
+            bgmGameplay.pause();
+            bgmGameplay.currentTime = 0;
+            document.getElementById('btn-bgm-gameplay-play').innerText = "▶ เล่นเพลงเล่นเกม [N]";
+            document.getElementById('btn-bgm-gameplay-play').classList.remove('btn-purple');
+            document.getElementById('btn-bgm-gameplay-play').classList.add('btn-green');
+        }
+
+        function toggleSuspenseBGM() {
+            if (bgmSuspense.paused) {
+                // If setting checked: stop gameplay BGM immediately!
+                if (document.getElementById('chk-auto-stop-gameplay').checked) {
+                    stopGameplayBGM();
+                }
+
+                bgmSuspense.play().then(() => {
+                    document.getElementById('btn-bgm-suspense-play').innerText = "⏸ พักเพลงลุ้น [M]";
+                    document.getElementById('btn-bgm-suspense-play').classList.remove('btn-purple');
+                    document.getElementById('btn-bgm-suspense-play').classList.add('btn-green');
+                }).catch(e => console.error("Suspense BGM error", e));
+            } else {
+                bgmSuspense.pause();
+                document.getElementById('btn-bgm-suspense-play').innerText = "▶ เล่นเพลงลุ้น [M]";
+                document.getElementById('btn-bgm-suspense-play').classList.remove('btn-green');
+                document.getElementById('btn-bgm-suspense-play').classList.add('btn-purple');
+            }
+        }
+
+        function stopSuspenseBGM() {
+            bgmSuspense.pause();
+            bgmSuspense.currentTime = 0;
+            document.getElementById('btn-bgm-suspense-play').innerText = "▶ เล่นเพลงลุ้น [M]";
+            document.getElementById('btn-bgm-suspense-play').classList.remove('btn-green');
+            document.getElementById('btn-bgm-suspense-play').classList.add('btn-purple');
+        }
+
+        function setGameplayBGMVolume(val) {
+            bgmGameplay.volume = parseFloat(val);
+        }
+
+        function setSuspenseBGMVolume(val) {
+            bgmSuspense.volume = parseFloat(val);
+        }
+
+        function setSFXVolume(val) {
+            sfxRight.volume = parseFloat(val);
+            sfxWrong.volume = parseFloat(val);
+        }
+
+        function playSFX(type) {
+            const sound = type === 'right' ? sfxRight : sfxWrong;
+            sound.currentTime = 0;
+            sound.play().catch(e => console.error("SFX error", e));
+        }
+
+        bgmGameplay.ontimeupdate = () => {
+            const cur = Math.floor(bgmGameplay.currentTime);
+            const mins = Math.floor(cur / 60);
+            const secs = cur % 60;
+            document.getElementById('bgm-gameplay-time').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        };
+
+        bgmSuspense.ontimeupdate = () => {
+            const cur = Math.floor(bgmSuspense.currentTime);
+            const mins = Math.floor(cur / 60);
+            const secs = cur % 60;
+            document.getElementById('bgm-suspense-time').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        };
+
+        // ==========================================
+        // COUNTDOWN TIMER LOGIC
+        // ==========================================
+        let timerTicker = null;
+
+        function setTimerDuration(seconds) {
+            pauseTimer();
+            if (!gameState.timer) {
+                gameState.timer = { visible: false, duration: 60, remaining: 60, running: false };
+            }
+            gameState.timer.duration = seconds;
+            gameState.timer.remaining = seconds;
+
+            document.querySelectorAll('.timer-preset-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = document.getElementById(`btn-timer-${seconds}`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            syncToOverlay();
+        }
+
+        function toggleTimerVisible(isVisible) {
+            if (!gameState.timer) {
+                gameState.timer = { visible: false, duration: 60, remaining: 60, running: false };
+            }
+            gameState.timer.visible = isVisible;
+            syncToOverlay();
+        }
+
+        function startTimer() {
+            if (!gameState.timer) {
+                gameState.timer = { visible: false, duration: 60, remaining: 60, running: false };
+            }
+            if (gameState.timer.running) return;
+
+            if (gameState.timer.remaining <= 0) {
+                gameState.timer.remaining = gameState.timer.duration;
+            }
+
+            gameState.timer.running = true;
+            gameState.timer.visible = true;
+            document.getElementById('chk-timer-visible').checked = true;
+
+            clearInterval(timerTicker);
+            timerTicker = setInterval(() => {
+                if (gameState.timer.remaining > 0) {
+                    gameState.timer.remaining -= 1;
+                    syncToOverlay();
+
+                    if (gameState.timer.remaining === 0) {
+                        pauseTimer();
+                        if (document.getElementById('chk-timer-alarm').checked) {
+                            playSFX('wrong');
+                        }
+                    }
+                } else {
+                    pauseTimer();
+                }
+            }, 1000);
+
+            syncToOverlay();
+        }
+
+        function pauseTimer() {
+            clearInterval(timerTicker);
+            timerTicker = null;
+            if (gameState.timer) {
+                gameState.timer.running = false;
+            }
+            syncToOverlay();
+        }
+
+        function toggleTimerStartPause() {
+            if (gameState.timer && gameState.timer.running) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            if (gameState.timer) {
+                gameState.timer.remaining = gameState.timer.duration;
+            }
+            syncToOverlay();
+        }
+
+        // ==========================================
+        // UI UPDATE & HUD RENDERING
+        // ==========================================
+        function updateControlUI() {
+            document.getElementById('hud-player').innerText = gameState.playerName || "-";
+            document.getElementById('hud-mode').innerText = gameState.mode === 'jackpot' ? "Super Jackpot" : `Level ${gameState.level}`;
+            document.getElementById('hud-chance').innerText = gameState.chance;
+            document.getElementById('badge-chance-left').innerText = `เหลือ ${gameState.chance} ครั้ง`;
+
+            const hudTarget = document.getElementById('hud-target-box');
+            hudTarget.innerText = gameState.targetText || "(ว่าง)";
+            hudTarget.classList.remove('status-right', 'status-wrong');
+            if (gameState.statusColor === 'green') hudTarget.classList.add('status-right');
+            if (gameState.statusColor === 'red') hudTarget.classList.add('status-wrong');
+
+            const hudClue = document.getElementById('hud-clue');
+            if (gameState.clueText && gameState.clueText.trim()) {
+                hudClue.style.display = 'block';
+                hudClue.innerText = `คำใบ้: ${gameState.clueText}`;
+            } else {
+                hudClue.style.display = 'none';
+            }
+
+            // Update Timer Control Card
+            if (gameState.timer) {
+                const rem = gameState.timer.remaining !== undefined ? gameState.timer.remaining : gameState.timer.duration;
+                const tmins = Math.floor(rem / 60);
+                const tsecs = rem % 60;
+                document.getElementById('control-timer-digits').innerText = `${tmins < 10 ? '0' : ''}${tmins}:${tsecs < 10 ? '0' : ''}${tsecs}`;
+                document.getElementById('chk-timer-visible').checked = Boolean(gameState.timer.visible);
+
+                const badgeStatus = document.getElementById('badge-timer-status');
+                if (gameState.timer.running) {
+                    badgeStatus.innerText = "กำลังเดินเวลา...";
+                    badgeStatus.style.color = "#00ffaa";
+                    document.getElementById('btn-timer-start').disabled = true;
+                    document.getElementById('btn-timer-pause').disabled = false;
+                } else {
+                    badgeStatus.innerText = gameState.timer.visible ? "หยุดชั่วคราว (แสดงบนจอ)" : "ปิดอยู่";
+                    badgeStatus.style.color = gameState.timer.visible ? "#ffd700" : "#aaa";
+                    document.getElementById('btn-timer-start').disabled = false;
+                    document.getElementById('btn-timer-pause').disabled = true;
+                }
+            }
+
+            const chipsContainer = document.getElementById('history-chips-container');
+            document.getElementById('history-count').innerText = gameState.historyList.length;
+
+            if (gameState.historyList.length === 0) {
+                chipsContainer.innerHTML = '<span style="color:#5f6e82; font-size: 13px; align-self: center;">ยังไม่มีตัวเลขที่ทายผิด</span>';
+            } else {
+                chipsContainer.innerHTML = "";
+                gameState.historyList.forEach((num, idx) => {
+                    const chip = document.createElement('div');
+                    chip.className = "history-chip";
+                    chip.innerHTML = `<span class="index-num">#${idx + 1}</span> ${num}`;
+                    chipsContainer.appendChild(chip);
+                });
+            }
+        }
+
+        // ==========================================
+        // KEYBOARD SHORTCUTS HANDLER
+        // ==========================================
+        document.addEventListener('keydown', (e) => {
+            const tag = document.activeElement.tagName;
+            if (tag === 'INPUT' && e.key !== 'Escape') {
+                return;
+            }
+
+            const key = e.key.toLowerCase();
+            if (key === 'r') {
+                e.preventDefault();
+                actionRight();
+            } else if (key === 'w') {
+                e.preventDefault();
+                actionWrong();
+            } else if (e.key === ' ' || e.code === 'Space') {
+                e.preventDefault();
+                if (!document.getElementById('btn-ctrl-retry').disabled) {
+                    actionRetry();
+                }
+            } else if (key === 'n') {
+                e.preventDefault();
+                toggleGameplayBGM();
+            } else if (key === 'm') {
+                e.preventDefault();
+                toggleSuspenseBGM();
+            } else if (key === 't') {
+                e.preventDefault();
+                toggleTimerStartPause();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('possibility_game_state');
+            if (saved) {
+                try {
+                    gameState = JSON.parse(saved);
+                } catch(e) {}
+            }
+
+            document.getElementById('input-player-name').value = gameState.playerName || "สตางค์ ณัฐพล";
+            document.getElementById('input-clue').value = gameState.clueText || "";
+            document.getElementById('input-target-range').value = gameState.targetText || "0-99";
+
+            if (gameState.mode === 'jackpot') {
+                document.querySelectorAll('.level-preset-pills button').forEach(b => b.classList.remove('active'));
+                document.getElementById('btn-lvl-jackpot').classList.add('active');
+            } else {
+                document.querySelectorAll('.level-preset-pills button').forEach(b => b.classList.remove('active'));
+                const btn = document.getElementById(`btn-lvl-${gameState.level || 1}`);
+                if (btn) btn.classList.add('active');
+            }
+
+            syncToOverlay();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Possibility Game - OBS Overlay</title>
+    <style>
+        /* ========================================================
+           FONT DEFINITIONS: MiSans Latin & MiSans Thai
+           ======================================================== */
+        @font-face {
+            font-family: 'MiSans';
+            src: local('MiSans Latin'), local('MiSans Thai'), local('MiSans'),
+                url('fonts/MiSansThai-Regular.otf') format('opentype'),
+                url('fonts/MiSansLatin-Regular.otf') format('opentype');
+            font-weight: 400;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'MiSans';
+            src: local('MiSans Latin Medium'), local('MiSans Thai Medium'),
+                url('fonts/MiSansThai-Medium.otf') format('opentype'),
+                url('fonts/MiSansLatin-Medium.otf') format('opentype');
+            font-weight: 500;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'MiSans';
+            src: local('MiSans Latin Semibold'), local('MiSans Thai Semibold'),
+                url('fonts/MiSansThai-Semibold.otf') format('opentype'),
+                url('fonts/MiSansLatin-Semibold.otf') format('opentype');
+            font-weight: 600;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'MiSans';
+            src: local('MiSans Latin Bold'), local('MiSans Thai Bold'),
+                url('fonts/MiSansThai-Bold.otf') format('opentype'),
+                url('fonts/MiSansLatin-Bold.otf') format('opentype');
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        :root {
+            --font-main: 'MiSans', 'Prompt', 'Sarabun', sans-serif;
+            --purple-main: #78206E;
+            --green-right: #00C800;
+            --red-wrong: #C80000;
+            --brown-chance: #603000;
+            --navy-chance: #002060;
+            --navy-level: #000560;
+            --teal-header: #0A5966;
+            --olive-jackpot: #5E5C00;
+            --blue-clue: #0A5C87;
+
+            /* TV SAFE AREA PADDING */
+            --safe-bottom: 50px;
+            --safe-side: 70px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        html,
+        body {
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            background: transparent;
+            font-family: var(--font-main);
+            position: relative;
+        }
+
+        /* Optional Chroma Key background if needed */
+        body.chroma-magenta {
+            background-color: #FF00FF;
+        }
+
+        body.chroma-green {
+            background-color: #00FF00;
+        }
+
+        /* ========================================================
+           LOWER THIRD FLOATING BASE BAR (TV Safe Area Bounded)
+           ======================================================== */
+        #lower-bar-bg {
+            position: absolute;
+            bottom: var(--safe-bottom);
+            left: var(--safe-side);
+            right: var(--safe-side);
+            height: 170px;
+            background: linear-gradient(180deg, #d8dde2 0%, #a6adb5 35%, #767d86 100%);
+            border-top: 3px solid rgba(255, 255, 255, 0.95);
+            border-radius: 0px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            z-index: 10;
+        }
+
+        /* Left Side: Logo & Player / Chance */
+        #left-group {
+            position: absolute;
+            bottom: var(--safe-bottom);
+            left: var(--safe-side);
+            display: flex;
+            align-items: flex-end;
+            z-index: 20;
+            border-radius: 0px 0 0 0px;
+            overflow: hidden;
+        }
+
+        .logo-box {
+            width: 250px;
+            height: 170px;
+            background: linear-gradient(145deg, #181a1d, #0d0e10);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-right: 3px solid #50555a;
+            border-top: 2px solid #333;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.4);
+            border-radius: 0px 0 0 0px;
+        }
+
+        .logo-title {
+            color: #ffffff;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .logo-sub {
+            color: #b0b5ba;
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            margin-top: 2px;
+        }
+
+        .player-chance-container {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .player-row {
+            display: flex;
+            height: 62px;
+        }
+
+        .player-label {
+            width: 150px;
+            height: 62px;
+            background: #000000;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 0;
+            box-shadow: inset 0 -2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        .player-name {
+            width: 380px;
+            height: 62px;
+            background: #ffffff;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 700;
+            border-right: 3px solid #555;
+            padding: 0 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .chance-row {
+            display: flex;
+            height: 108px;
+        }
+
+        .chance-label {
+            width: 350px;
+            height: 108px;
+            background: var(--brown-chance);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 46px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 0;
+            text-shadow: 1px 2px 6px rgba(0, 0, 0, 0.6);
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .chance-val {
+            width: 180px;
+            height: 108px;
+            background: var(--navy-chance);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 74px;
+            font-weight: 700;
+            padding: 0;
+            border-right: 3px solid #555;
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+            text-shadow: 1px 2px 8px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Super Jackpot Banner replacing Chance row */
+        .jackpot-banner {
+            width: 530px;
+            height: 108px;
+            background: var(--brown-chance);
+            color: #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 700;
+            border-right: 3px solid #555;
+            border-top: 2px solid rgba(255, 255, 255, 0.15);
+            text-shadow: 1px 2px 8px rgba(0, 0, 0, 0.6);
+            padding: 0 8px;
+            text-align: center;
+        }
+
+        .jackpot-banner span {
+            color: #ffd700;
+            margin-left: 10px;
+            font-weight: 800;
+        }
+
+        /* Right Side: Level / Jackpot & Target Guess Box */
+        #right-group {
+            position: absolute;
+            bottom: var(--safe-bottom);
+            right: var(--safe-side);
+            display: flex;
+            z-index: 20;
+            border-radius: 0 0px 0px 0;
+            overflow: hidden;
+        }
+
+        .level-col {
+            display: flex;
+            flex-direction: column;
+            width: 190px;
+        }
+
+        .level-header {
+            height: 62px;
+            background: var(--navy-level);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 0;
+            border-left: 3px solid #555;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .level-val {
+            height: 108px;
+            background: #ffffff;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 76px;
+            font-weight: 700;
+            padding: 0;
+            border-left: 3px solid #555;
+            border-right: 3px solid #555;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Super Jackpot Badge replacing Level Column */
+        .jackpot-badge {
+            width: 250px;
+            height: 170px;
+            background: var(--olive-jackpot);
+            color: #ffff00;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            font-weight: 800;
+            text-align: center;
+            line-height: 1.25;
+            padding: 0;
+            border-left: 3px solid #444;
+            border-right: 3px solid #444;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+            letter-spacing: 1px;
+        }
+
+        .guess-col {
+            display: flex;
+            flex-direction: column;
+            width: 530px;
+        }
+
+        .guess-header {
+            height: 62px;
+            background: var(--teal-header);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 700;
+            padding: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            letter-spacing: 1px;
+            border-radius: 0 0px 0 0;
+        }
+
+        .guess-val {
+            height: 108px;
+            background: var(--purple-main);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 68px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 0 6px;
+            text-shadow: 1px 3px 8px rgba(0, 0, 0, 0.5);
+            transition: background 0.25s ease, transform 0.15s ease, color 0.2s ease;
+            border-radius: 0 0 0px 0;
+        }
+
+        .guess-val.status-right {
+            background: var(--green-right) !important;
+            animation: pulseSuccess 0.4s ease-out;
+        }
+
+        .guess-val.status-wrong {
+            background: var(--red-wrong) !important;
+            animation: shakeError 0.35s ease-out;
+        }
+
+        @keyframes pulseSuccess {
+            0% {
+                transform: scale(0.96);
+            }
+
+            50% {
+                transform: scale(1.04);
+            }
+
+            100% {
+                transform: scale(1.0);
+            }
+        }
+
+        @keyframes shakeError {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-8px);
+            }
+
+            40% {
+                transform: translateX(8px);
+            }
+
+            60% {
+                transform: translateX(-5px);
+            }
+
+            80% {
+                transform: translateX(5px);
+            }
+        }
+
+        /* ========================================================
+           CLUE BOX (Above Target Number on the Right)
+           ======================================================== */
+        #clue-container {
+            position: absolute;
+            bottom: calc(var(--safe-bottom) + 170px);
+            right: var(--safe-side);
+            display: none;
+            align-items: stretch;
+            z-index: 25;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            border-radius: 0px;
+            overflow: hidden;
+            animation: slideDownFade 0.25s ease-out;
+        }
+
+        .clue-label {
+            width: 156px;
+            min-height: 68px;
+            background: #000000;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 0;
+            border-right: 2px solid #444;
+        }
+
+        .clue-val {
+            width: 564px;
+            min-height: 68px;
+            background: var(--blue-clue);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 14px;
+            font-size: 26px;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.35;
+            transition: font-size 0.2s ease;
+        }
+
+        .clue-val.small-font {
+            font-size: 20px !important;
+        }
+
+        /* ========================================================
+           TIMER BOX (Floating on Right side, above Clue/Guess)
+           ======================================================== */
+        #timer-container {
+            position: absolute;
+            right: var(--safe-side);
+            display: none;
+            align-items: stretch;
+            z-index: 26;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            border-radius: 0px;
+            overflow: hidden;
+            animation: slideDownFade 0.25s ease-out;
+        }
+
+        .timer-label {
+            width: 110px;
+            height: 60px;
+            background: #000000;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            border-right: 2px solid #444;
+        }
+
+        .timer-val {
+            width: 170px;
+            height: 60px;
+            background: #11151c;
+            color: #ffd700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            font-family: var(--font-main);
+            border: 2px solid #334155;
+            border-left: none;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .timer-val.warning {
+            color: #ff3344 !important;
+            border-color: #ff3344 !important;
+            text-shadow: 0 0 12px rgba(255, 51, 68, 0.8) !important;
+            animation: timerPulse 0.6s infinite alternate;
+        }
+
+        @keyframes timerPulse {
+            0% {
+                transform: scale(1.0);
+            }
+
+            100% {
+                transform: scale(1.04);
+            }
+        }
+
+        @keyframes slideDownFade {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========================================================
+           PREVIOUS GUESSES GRID (เลขที่ทายไปแล้ว)
+           5 columns per row, stacking upwards, 26+ slots ready
+           Seamless touching strip flush with lower third bar
+           ======================================================== */
+        #history-wrapper {
+            position: absolute;
+            bottom: calc(var(--safe-bottom) + 170px);
+            left: var(--safe-side);
+            display: flex;
+            flex-direction: column-reverse;
+            /* Stacks bottom to top */
+            gap: 0;
+            z-index: 25;
+            pointer-events: none;
+        }
+
+        /* Row 1 contains the title badge + first 5 slots */
+        .history-row-base {
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .history-title-badge {
+            width: 250px;
+            height: 66px;
+            background: #000000;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
+            border: 2px solid #50555a;
+        }
+
+        /* Upper rows (Rows 2..6+) with indentation matching the title */
+        .history-row-stacked {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            margin-left: 248px;
+            margin-bottom: -2px;
+            /* Overlaps top border of row below for 2px seamless line */
+        }
+
+        /* Individual slot boxes */
+        .history-slot {
+            width: 110px;
+            height: 66px;
+            background: #ffffff;
+            color: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            padding: 0;
+            border-radius: 0;
+            box-shadow: none;
+            border: 2px solid #50555a;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            letter-spacing: 0.5px;
+        }
+
+        /* Overlap horizontal borders so dividing lines remain single 2px */
+        .history-row-base .history-slot {
+            margin-left: -2px;
+        }
+
+        .history-row-stacked .history-slot + .history-slot {
+            margin-left: -2px;
+        }
+
+        .history-slot.visible {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Dynamic font scaling for longer numbers (e.g. 5-6 digits) */
+        .history-slot.font-compact {
+            font-size: 20px;
+            letter-spacing: -0.2px;
+        }
+
+        /* ========================================================
+           OBS HELPER HUD (Hidden unless hovered at top edge)
+           ======================================================== */
+        #top-launcher {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 0 0 0px 0px;
+            font-size: 13px;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            z-index: 1000;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        #top-launcher:hover {
+            opacity: 1;
+        }
+
+        #top-launcher a {
+            color: #00ffcc;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        #top-launcher a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Hidden launcher for operator to easily open Control Panel -->
+    <div id="top-launcher">
+        <span>🎮 Possibility Game Overlay</span>
+        <a href="control.html" target="_blank">🔗 เปิดหน้าต่างควบคุม (Control Panel)</a>
+        <span style="color:#aaa;">| สถานะ: <span id="sync-indicator"
+                style="color:#00ff88;">เชื่อมต่อพร้อมใช้งาน</span></span>
+    </div>
+
+    <!-- Timer Box (Positioned dynamically above Clue or Guess) -->
+    <div id="timer-container">
+        <div class="timer-label">⏱ เวลา</div>
+        <div class="timer-val" id="display-timer-digits">01:00</div>
+    </div>
+
+    <!-- Clue Box (Positioned above Target Number) -->
+    <div id="clue-container">
+        <div class="clue-label">คำใบ้</div>
+        <div class="clue-val" id="display-clue-text">มีเลข 1</div>
+    </div>
+
+    <!-- Previous Guesses Grid (26 slots, 5 columns, stacking upwards) -->
+    <div id="history-wrapper">
+        <!-- Row 1: Title badge + Slots 1-5 -->
+        <div class="history-row-base">
+            <div class="history-title-badge">เลขที่ทายไปแล้ว</div>
+            <div class="history-slot" id="slot-1"></div>
+            <div class="history-slot" id="slot-2"></div>
+            <div class="history-slot" id="slot-3"></div>
+            <div class="history-slot" id="slot-4"></div>
+            <div class="history-slot" id="slot-5"></div>
+        </div>
+        <!-- Row 2: Slots 6-10 -->
+        <div class="history-row-stacked">
+            <div class="history-slot" id="slot-6"></div>
+            <div class="history-slot" id="slot-7"></div>
+            <div class="history-slot" id="slot-8"></div>
+            <div class="history-slot" id="slot-9"></div>
+            <div class="history-slot" id="slot-10"></div>
+        </div>
+        <!-- Row 3: Slots 11-15 -->
+        <div class="history-row-stacked">
+            <div class="history-slot" id="slot-11"></div>
+            <div class="history-slot" id="slot-12"></div>
+            <div class="history-slot" id="slot-13"></div>
+            <div class="history-slot" id="slot-14"></div>
+            <div class="history-slot" id="slot-15"></div>
+        </div>
+        <!-- Row 4: Slots 16-20 -->
+        <div class="history-row-stacked">
+            <div class="history-slot" id="slot-16"></div>
+            <div class="history-slot" id="slot-17"></div>
+            <div class="history-slot" id="slot-18"></div>
+            <div class="history-slot" id="slot-19"></div>
+            <div class="history-slot" id="slot-20"></div>
+        </div>
+        <!-- Row 5: Slots 21-25 -->
+        <div class="history-row-stacked">
+            <div class="history-slot" id="slot-21"></div>
+            <div class="history-slot" id="slot-22"></div>
+            <div class="history-slot" id="slot-23"></div>
+            <div class="history-slot" id="slot-24"></div>
+            <div class="history-slot" id="slot-25"></div>
+        </div>
+        <!-- Row 6: Slot 26 (and dynamically expandable) -->
+        <div class="history-row-stacked" id="row-dynamic-6">
+            <div class="history-slot" id="slot-26"></div>
+        </div>
+    </div>
+
+    <!-- Base Gray Metallic Bar (Floated within Safe Area) -->
+    <div id="lower-bar-bg"></div>
+
+    <!-- Left Group: Logo & Player / Chances -->
+    <div id="left-group">
+        <div class="logo-box">
+            <div class="logo-title">POSSIBILITY</div>
+            <div class="logo-sub">เกม</div>
+        </div>
+        <div class="player-chance-container">
+            <div class="player-row">
+                <div class="player-label">ผู้เล่น</div>
+                <div class="player-name" id="display-player-name">สตางค์ ณัฐพล</div>
+            </div>
+            <div class="chance-row">
+                <!-- Standard Mode: Chance Label & Chance Value -->
+                <div class="chance-label" id="display-chance-label">โอกาสทาย</div>
+                <div class="chance-val" id="display-chance-num">5</div>
+
+                <!-- Super Jackpot Banner -->
+                <div class="jackpot-banner" id="display-jackpot-banner">
+                    ทายครั้งเดียวเพื่อ <span id="display-jackpot-prize">Gp500,000</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Group: Level / Super Jackpot & Target Guess -->
+    <div id="right-group">
+        <!-- Standard Mode Level Box -->
+        <div class="level-col" id="container-level">
+            <div class="level-header">LEVEL</div>
+            <div class="level-val" id="display-level-num">1</div>
+        </div>
+
+        <!-- Super Jackpot Badge -->
+        <div class="jackpot-badge" id="container-jackpot">
+            SUPER<br>JACKPOT
+        </div>
+
+        <!-- Target / Current Guess Number -->
+        <div class="guess-col">
+            <div class="guess-header">เลขที่ทาย</div>
+            <div class="guess-val" id="display-guess-val">0-99</div>
+        </div>
+    </div>
+
+    <script>
+        // Default Game State
+        const defaultState = {
+            mode: "standard", // "standard" or "jackpot"
+            level: 1,
+            playerName: "สตางค์ ณัฐพล",
+            chance: 5,
+            targetText: "0-99",
+            statusColor: "purple", // "purple", "green", "red"
+            clueText: "",
+            historyList: [],
+            jackpotPrize: "Gp500,000",
+            timer: {
+                visible: false,
+                duration: 60,
+                remaining: 60,
+                running: false
+            }
+        };
+
+        let currentState = { ...defaultState };
+
+        // 1. Direct window.postMessage (When opened as popup from control.html)
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SYNC_STATE') {
+                renderOverlay(event.data.state);
+            }
+        });
+
+        // 2. BroadcastChannel
+        let channel = null;
+        try {
+            channel = new BroadcastChannel('possibility_game_sync');
+            channel.onmessage = (event) => {
+                if (event.data && event.data.type === 'SYNC_STATE') {
+                    renderOverlay(event.data.state);
+                }
+            };
+        } catch (e) {
+            console.warn("BroadcastChannel not supported", e);
+        }
+
+        // 3. LocalStorage Event
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'possibility_game_state' && e.newValue) {
+                try {
+                    renderOverlay(JSON.parse(e.newValue));
+                } catch (err) { }
+            }
+        });
+
+        // 4. HTTP Polling (If running via server.py / start_server.bat)
+        if (location.protocol.startsWith('http')) {
+            setInterval(() => {
+                fetch('/api/state')
+                    .then(res => res.json())
+                    .then(data => {
+                        if (JSON.stringify(data) !== JSON.stringify(currentState)) {
+                            renderOverlay(data);
+                        }
+                    })
+                    .catch(() => { });
+            }, 100);
+        }
+
+        // Request current state on load
+        function initOverlay() {
+            const saved = localStorage.getItem('possibility_game_state');
+            if (saved) {
+                try {
+                    currentState = JSON.parse(saved);
+                } catch (e) {
+                    currentState = { ...defaultState };
+                }
+            }
+            renderOverlay(currentState);
+
+            if (channel) {
+                try { channel.postMessage({ type: 'REQUEST_STATE' }); } catch (e) { }
+            }
+            if (window.opener) {
+                try { window.opener.postMessage({ type: 'REQUEST_STATE' }, '*'); } catch (e) { }
+            }
+        }
+
+        // Render function updating all visual elements
+        function renderOverlay(state) {
+            currentState = state;
+
+            // 1. Player Name
+            document.getElementById('display-player-name').innerText = state.playerName || "";
+
+            // 2. Mode handling: Standard vs Super Jackpot
+            const isJackpot = state.mode === 'jackpot';
+            const chanceLabel = document.getElementById('display-chance-label');
+            const chanceNum = document.getElementById('display-chance-num');
+            const jackpotBanner = document.getElementById('display-jackpot-banner');
+            const levelContainer = document.getElementById('container-level');
+            const jackpotBadge = document.getElementById('container-jackpot');
+
+            if (isJackpot) {
+                chanceLabel.style.display = 'none';
+                chanceNum.style.display = 'none';
+                jackpotBanner.style.display = 'flex';
+                levelContainer.style.display = 'none';
+                jackpotBadge.style.display = 'flex';
+                document.getElementById('display-jackpot-prize').innerText = state.jackpotPrize || "Gp500,000";
+            } else {
+                chanceLabel.style.display = 'flex';
+                chanceNum.style.display = 'flex';
+                jackpotBanner.style.display = 'none';
+                levelContainer.style.display = 'flex';
+                jackpotBadge.style.display = 'none';
+                document.getElementById('display-level-num').innerText = state.level || 1;
+                chanceNum.innerText = state.chance !== undefined ? state.chance : 5;
+            }
+
+            // 3. Guess Box (Color, Status & Text)
+            const guessValEl = document.getElementById('display-guess-val');
+            guessValEl.innerText = state.targetText || "";
+
+            guessValEl.classList.remove('status-right', 'status-wrong');
+            if (state.statusColor === 'green') {
+                guessValEl.classList.add('status-right');
+            } else if (state.statusColor === 'red') {
+                guessValEl.classList.add('status-wrong');
+            }
+
+            // 4. Clue Container (Auto font resize)
+            const clueBox = document.getElementById('clue-container');
+            const clueTextEl = document.getElementById('display-clue-text');
+            const clueVisible = Boolean(state.clueText && state.clueText.trim() !== "");
+            if (clueVisible) {
+                clueBox.style.display = 'flex';
+                clueTextEl.innerText = state.clueText.trim();
+                if (state.clueText.length > 26 || state.clueText.includes('\n')) {
+                    clueTextEl.classList.add('small-font');
+                } else {
+                    clueTextEl.classList.remove('small-font');
+                }
+            } else {
+                clueBox.style.display = 'none';
+                clueTextEl.innerText = "";
+            }
+
+            // 5. Countdown Timer (Positioned dynamically above Clue or Guess)
+            const timerContainer = document.getElementById('timer-container');
+            if (state.timer && state.timer.visible) {
+                timerContainer.style.display = 'flex';
+                // If clue is shown, stack timer above clue; otherwise stack timer right above lower bar!
+                if (clueVisible) {
+                    timerContainer.style.bottom = "calc(var(--safe-bottom) + 170px + 68px)";
+                } else {
+                    timerContainer.style.bottom = "calc(var(--safe-bottom) + 170px)";
+                }
+
+                const rem = state.timer.remaining !== undefined ? state.timer.remaining : state.timer.duration;
+                const mins = Math.floor(rem / 60);
+                const secs = rem % 60;
+                const timerValEl = document.getElementById('display-timer-digits');
+                timerValEl.innerText = `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+                if (rem <= 10 && rem > 0) {
+                    timerValEl.classList.add('warning');
+                } else if (rem === 0) {
+                    timerValEl.classList.add('warning');
+                    timerValEl.innerText = "00:00";
+                } else {
+                    timerValEl.classList.remove('warning');
+                }
+            } else {
+                timerContainer.style.display = 'none';
+            }
+
+            // 6. Previous Guesses Grid (26 slots + dynamic rows for overflow)
+            renderHistoryGrid(state.historyList || []);
+        }
+
+        function renderHistoryGrid(historyList) {
+            for (let i = 1; i <= 26; i++) {
+                const slot = document.getElementById(`slot-${i}`);
+                if (slot) {
+                    slot.innerText = "";
+                    slot.classList.remove('visible', 'font-compact');
+                }
+            }
+
+            const extraRows = document.querySelectorAll('.history-dynamic-row-overflow');
+            extraRows.forEach(r => r.remove());
+
+            historyList.forEach((num, index) => {
+                const slotIndex = index + 1;
+                let slotEl = document.getElementById(`slot-${slotIndex}`);
+
+                if (!slotEl) {
+                    const rowNumber = Math.floor((slotIndex - 1) / 5) + 1;
+                    let targetRow = document.getElementById(`row-dynamic-${rowNumber}`);
+                    if (!targetRow) {
+                        targetRow = document.createElement('div');
+                        targetRow.id = `row-dynamic-${rowNumber}`;
+                        targetRow.className = "history-row-stacked history-dynamic-row-overflow";
+                        document.getElementById('history-wrapper').appendChild(targetRow);
+                    }
+                    slotEl = document.createElement('div');
+                    slotEl.id = `slot-${slotIndex}`;
+                    slotEl.className = "history-slot";
+                    targetRow.appendChild(slotEl);
+                }
+
+                slotEl.innerText = num;
+                if (String(num).length >= 5) {
+                    slotEl.classList.add('font-compact');
+                }
+                slotEl.classList.add('visible');
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', initOverlay);
+    </script>
+</body>
+
+</html>
